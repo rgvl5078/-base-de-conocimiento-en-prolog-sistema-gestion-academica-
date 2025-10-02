@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestión Académica</title>
+    <script src="tau-prolog.js"></script>
+    <script src="tau-prolog/modules/lists.js"></script>
+    <style>
+        :root {
+            --primary: #1a472a;
+            --secondary: #2e8b57;
+            --accent: #3cb371;
+            --light: #f1f8f4;
+            --dark: #2d4a3a;
+            --success: #27ae60;
+            --warning: #c44536;
+            --info: #8b6b3d;
+            --background: #f8fdf9;
+            --card-bg: #ffffff;
+            --border: #c8e6c9;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f8fdf9 0%, #e8f5e9 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 700px;
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(46, 139, 87, 0.15);
+            border: 1px solid var(--border);
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 35px;
+            padding-bottom: 25px;
+            border-bottom: 2px solid var(--border);
+        }
+        
+        h1 {
+            color: var(--primary);
+            font-size: 32px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        .subtitle {
+            color: var(--secondary);
+            font-size: 16px;
+            margin-top: 8px;
+        }
+        
+        .card {
+            background: var(--light);
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-left: 4px solid var(--secondary);
+            transition: transform 0.2s ease;
+        }
+        
+        .card:hover {
+            transform: translateX(5px);
+        }
+        
+        .card-title {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+        
+        .card-title i {
+            margin-right: 12px;
+            font-size: 22px;
+            color: var(--secondary);
+        }
+        
+        .form-group {
+            margin-bottom: 22px;
+        }
+        
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--dark);
+            font-size: 15px;
+        }
+        
+        select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            background-color: white;
+            font-size: 15px;
+            transition: all 0.3s;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232e8b57' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            background-size: 16px;
+        }
+        
+        select:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(46, 139, 87, 0.1);
+        }
+        
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--secondary), var(--accent));
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+            box-shadow: 0 4px 15px rgba(46, 139, 87, 0.3);
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(46, 139, 87, 0.4);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .result {
+            margin-top: 25px;
+            padding: 25px;
+            border-radius: 10px;
+            background: white;
+            border-left: 4px solid var(--secondary);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            display: none;
+        }
+        
+        .result.show {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+        
+        .result-title {
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            font-size: 18px;
+        }
+        
+        .result-title i {
+            margin-right: 12px;
+            font-size: 20px;
+        }
+        
+        .result-content {
+            color: var(--dark);
+            line-height: 1.6;
+            font-size: 15px;
+        }
+        
+        .success {
+            border-left-color: var(--success);
+            background: linear-gradient(to right, #e8f6ef, white);
+        }
+        
+        .warning {
+            border-left-color: var(--warning);
+            background: linear-gradient(to right, #fdedec, white);
+        }
+        
+        .info {
+            border-left-color: var(--info);
+            background: linear-gradient(to right, #fef9e7, white);
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .student-icon, .course-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            margin-right: 10px;
+            background-color: var(--secondary);
+            border-radius: 50%;
+            color: white;
+            font-size: 14px;
+        }
+        
+        .requisite-list {
+            margin-top: 12px;
+            padding-left: 20px;
+        }
+        
+        .requisite-item {
+            margin: 8px 0;
+            display: flex;
+            align-items: center;
+            padding: 6px 0;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+        
+        .status-approved {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-pending {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px 20px;
+            }
+            
+            h1 {
+                font-size: 26px;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>Sistema de Gestión Académica</h1>
+        <p class="subtitle">Verificación de requisitos para inscripción de asignaturas</p>
+    </header>
+    
+    <!-- Sección para seleccionar estudiante -->
+    <div class="card">
+        <div class="card-title">
+            <i>👤</i>
+            <h2>Datos del Estudiante</h2>
+        </div>
+        <div class="form-group">
+            <label for="alumno">Seleccione un estudiante:</label>
+            <select id="alumno">
+                <option value="maria">María González</option>
+                <option value="carlos">Carlos Rodríguez</option>
+                <option value="laura">Laura Martínez</option>
+                <option value="juan">Juan Pérez</option>
+                <option value="ana">Ana Sánchez</option>
+                <option value="david">David López</option>
+            </select>
+        </div>
+    </div>
+    
+    <!-- Sección para seleccionar asignatura -->
+    <div class="card">
+        <div class="card-title">
+            <i>📚</i>
+            <h2>Selección de Asignatura</h2>
+        </div>
+        <div class="form-group">
+            <label for="curso">Seleccione una asignatura:</label>
+            <select id="curso">
+                <option value="calculo_diferencial">Cálculo Diferencial</option>
+                <option value="calculo_integral">Cálculo Integral</option>
+                <option value="algebra_lineal">Álgebra Lineal</option>
+                <option value="estadistica">Estadística Descriptiva</option>
+                <option value="programacion1">Programación I</option>
+                <option value="programacion2">Programación II</option>
+                <option value="estructuras_datos">Estructuras de Datos</option>
+                <option value="bases_datos">Bases de Datos</option>
+                <option value="algoritmos">Algoritmos y Complejidad</option>
+                <option value="ingenieria_software">Ingeniería de Software</option>
+                <option value="redes">Redes de Computadoras</option>
+                <option value="sistemas_operativos">Sistemas Operativos</option>
+                <option value="fisica1">Física I</option>
+                <option value="fisica2">Física II</option>
+                <option value="quimica">Química General</option>
+                <option value="ingles1">Inglés Técnico I</option>
+                <option value="ingles2">Inglés Técnico II</option>
+                <option value="etica">Ética Profesional</option>
+                <option value="metodologia">Metodología de la Investigación</option>
+            </select>
+        </div>
+    </div>
+    
+    <!-- Botón para realizar la consulta -->
+    <button class="btn" onclick="consulta()">
+        <i>🔍</i> Verificar Elegibilidad para Cursar
+    </button>
+    
+    <!-- Sección donde se mostrarán los resultados -->
+    <div id="resultado" class="result">
+        <div class="result-title">
+            <i>📋</i>
+            <span>Resultado de la Verificación</span>
+        </div>
+        <div class="result-content" id="result-content">
+            <!-- El contenido se llenará dinámicamente -->
+        </div>
+    </div>
+</div>
+
+<!-- Base de Conocimiento en Prolog -->
+<script>
+    // Código Prolog que define la base de conocimiento del sistema
+    const prologCode = `
+        % --- Definición de todas las materias disponibles en el sistema ---
+        materia(calculo_diferencial).
+        materia(calculo_integral).
+        materia(algebra_lineal).
+        materia(estadistica).
+        materia(programacion1).
+        materia(programacion2).
+        materia(estructuras_datos).
+        materia(bases_datos).
+        materia(algoritmos).
+        materia(ingenieria_software).
+        materia(redes).
+        materia(sistemas_operativos).
+        materia(fisica1).
+        materia(fisica2).
+        materia(quimica).
+        materia(ingles1).
+        materia(ingles2).
+        materia(etica).
+        materia(metodologia).
+
+        % --- Historial académico: asignaturas aprobadas por cada estudiante ---
+        aprobada(maria, calculo_diferencial).
+        aprobada(maria, programacion1).
+        aprobada(maria, algebra_lineal).
+        aprobada(maria, ingles1).
+        aprobada(juan, calculo_diferencial).
+        aprobada(juan, programacion1).
+        aprobada(juan, fisica1).
+        aprobada(laura, programacion1).
+        aprobada(laura, algebra_lineal).
+        aprobada(laura, estadistica).
+        aprobada(carlos, calculo_diferencial).
+        aprobada(carlos, ingles1).
+        aprobada(carlos, fisica1).
+        aprobada(carlos, programacion1).
+        aprobada(ana, calculo_diferencial).
+        aprobada(ana, algebra_lineal).
+        aprobada(ana, programacion1).
+        aprobada(ana, fisica1).
+        aprobada(david, calculo_diferencial).
+        aprobada(david, programacion1).
+        aprobada(david, ingles1).
+
+        % --- Relaciones de prerequisitos entre asignaturas ---
+        % Define qué asignaturas son necesarias aprobar antes de cursar otras
+        requisito(calculo_integral, calculo_diferencial).
+        requisito(programacion2, programacion1).
+        requisito(estructuras_datos, programacion1).
+        requisito(bases_datos, programacion1).
+        requisito(algoritmos, programacion1).
+        requisito(algoritmos, algebra_lineal).
+        requisito(ingenieria_software, programacion2).
+        requisito(redes, estructuras_datos).
+        requisito(sistemas_operativos, estructuras_datos).
+        requisito(sistemas_operativos, programacion2).
+        requisito(fisica2, fisica1).
+        requisito(ingles2, ingles1).
+
+        % --- Reglas para determinar el estado de una asignatura para un estudiante ---
+        
+        % Caso 1: El estudiante ya aprobó la asignatura
+        estado_curso(Alumno, Curso, ya_aprobado) :-
+            aprobada(Alumno, Curso).
+
+        % Caso 2: El estudiante puede cursar la asignatura (cumple todos los requisitos)
+        estado_curso(Alumno, Curso, puede_cursar) :-
+            materia(Curso),                    % Verifica que sea una materia válida
+            \\+ aprobada(Alumno, Curso),       % Verifica que NO la haya aprobado antes
+            forall(requisito(Curso, Pre), aprobada(Alumno, Pre)).  % Verifica que tenga TODOS los prerequisitos
+
+        % Caso 3: El estudiante no puede cursar la asignatura (le faltan requisitos)
+        estado_curso(Alumno, Curso, no_puede) :-
+            materia(Curso),                    % Verifica que sea una materia válida
+            \\+ aprobada(Alumno, Curso),       % Verifica que NO la haya aprobado antes
+            (requisito(Curso, Pre), \\+ aprobada(Alumno, Pre)).  % Verifica que le FALTEN algunos prerequisitos
+
+        % --- Consulta para encontrar los requisitos faltantes ---
+        % Retorna una lista con los prerequisitos que el estudiante no ha aprobado
+        faltan(Alumno, Curso, X) :-
+            findall(Pre, (requisito(Curso, Pre), \\+ aprobada(Alumno, Pre)), X).
+    `;
+
+    // Inicialización de la sesión de Prolog y carga de la base de conocimiento
+    const session = pl.create();
+    session.consult(prologCode);
+
+    /**
+     * Función principal que consulta el estado de una asignatura para un estudiante
+     * Realiza una consulta a la base de conocimiento Prolog y procesa la respuesta
+     */
+    function consulta(){
+        const alumno = document.getElementById("alumno").value;
+        const curso = document.getElementById("curso").value;
+        const query = `estado_curso(${alumno},${curso},Estado).`;
+        
+        // Ejecuta la consulta en Prolog
+        session.query(query);
+        session.answer(answer => {
+            const resultado = document.getElementById("resultado");
+            const resultContent = document.getElementById("result-content");
+            
+            // Procesa la respuesta de Prolog
+            if (pl.type.is_substitution(answer)){
+                const estado = answer.lookup("Estado").id;
+                
+                if (estado === "ya_aprobado") {
+                    // Caso: El estudiante ya aprobó la asignatura
+                    resultado.className = "result warning show";
+                    resultContent.innerHTML = 
+                        `<div style="display: flex; align-items: center; margin-bottom: 12px;">
+                            <span class="student-icon">👤</span>
+                            <span><b>${capitalizeFirstLetter(alumno)}</b></span>
+                            <span class="status-badge status-approved">Asignatura Aprobada</span>
+                         </div>
+                         <p>El estudiante ya cuenta con la asignatura <b>"${formatCourseName(curso)}"</b> aprobada en su historial académico.</p>
+                         <p style="margin-top: 12px; color: #c44536;">No es posible reinscribir una asignatura ya acreditada en el sistema.</p>`;
+                } else if (estado === "puede_cursar") {
+                    // Caso: El estudiante puede cursar la asignatura
+                    resultado.className = "result success show";
+                    resultContent.innerHTML = 
+                        `<div style="display: flex; align-items: center; margin-bottom: 12px;">
+                            <span class="student-icon">👤</span>
+                            <span><b>${capitalizeFirstLetter(alumno)}</b></span>
+                            <span class="status-badge status-approved">Elegible</span>
+                         </div>
+                         <p>✅ <b>Inscripción autorizada:</b> El estudiante cumple con todos los requisitos académicos para la asignatura <b>"${formatCourseName(curso)}"</b>.</p>
+                         <p style="margin-top: 12px;">Puede proceder con el proceso de inscripción formal en el sistema.</p>`;
+                } else if (estado === "no_puede") {
+                    // Caso: El estudiante no puede cursar la asignatura (faltan requisitos)
+                    consulta_faltantes(true);
+                }
+            } else {
+                // Caso: No se encontró información para la combinación seleccionada
+                resultado.className = "result info show";
+                resultContent.innerHTML = "No se encontró información académica para la combinación de estudiante y asignatura seleccionada.";
+            }
+        });
+    }
+
+    /**
+     * Función que consulta los requisitos académicos faltantes para una asignatura
+     * @param {boolean} fromConsulta - Indica si la función fue llamada desde la consulta principal
+     */
+    function consulta_faltantes(fromConsulta=false){
+        const alumno = document.getElementById("alumno").value;
+        const curso = document.getElementById("curso").value;
+        const query = `faltan(${alumno},${curso},X).`;
+
+        // Ejecuta la consulta de requisitos faltantes en Prolog
+        session.query(query);
+        session.answer(answer => {
+            const resultado = document.getElementById("resultado");
+            const resultContent = document.getElementById("result-content");
+            
+            if (pl.type.is_substitution(answer)){
+                const faltantes = answer.lookup("X");
+                let lista = [];
+
+                // Procesa la lista de requisitos faltantes retornada por Prolog
+                if (faltantes.indicator === "./2") {
+                    let node = faltantes;
+                    while (node.indicator === "./2") {
+                        lista.push(node.args[0].id.replace("_"," "));
+                        node = node.args[1];
+                    }
+                }
+
+                if (lista.length > 0){
+                    // Caso: Hay requisitos pendientes
+                    resultado.className = "result warning show";
+                    let requisitosHTML = lista.map(req => 
+                        `<div class="requisite-item">
+                            <span class="course-icon">📘</span>
+                            <span>${formatCourseName(req)}</span>
+                            <span class="status-badge status-pending">Pendiente</span>
+                         </div>`
+                    ).join('');
+                    
+                    resultContent.innerHTML = 
+                        `<div style="display: flex; align-items: center; margin-bottom: 12px;">
+                            <span class="student-icon">👤</span>
+                            <span><b>${capitalizeFirstLetter(alumno)}</b></span>
+                            <span class="status-badge status-pending">No Elegible</span>
+                         </div>
+                         <p>❌ <b>Inscripción no autorizada:</b> No es posible inscribir la asignatura <b>"${formatCourseName(curso)}"</b>.</p>
+                         <p style="margin-top: 15px; margin-bottom: 10px;">📋 <b>Prerequisitos académicos pendientes:</b></p>
+                         <div class="requisite-list">
+                            ${requisitosHTML}
+                         </div>
+                         <p style="margin-top: 15px;">Es necesario acreditar las asignaturas pendientes antes de poder cursar <b>"${formatCourseName(curso)}"</b> en el sistema.</p>`;
+                } else if(!fromConsulta) {
+                    // Caso: No hay requisitos pendientes (cuando se llama directamente)
+                    resultado.className = "result info show";
+                    resultContent.innerHTML = 
+                        `<div style="display: flex; align-items: center; margin-bottom: 12px;">
+                            <span class="student-icon">👤</span>
+                            <span><b>${capitalizeFirstLetter(alumno)}</b></span>
+                         </div>
+                         <p>La asignatura <b>"${formatCourseName(curso)}"</b> no requiere prerequisitos académicos específicos.</p>`;
+                }
+            } else if(!fromConsulta) {
+                // Caso: No se encontraron requisitos (cuando se llama directamente)
+                resultado.className = "result info show";
+                resultContent.innerHTML = 
+                    `<div style="display: flex; align-items: center; margin-bottom: 12px;">
+                        <span class="student-icon">👤</span>
+                        <span><b>${capitalizeFirstLetter(alumno)}</b></span>
+                     </div>
+                     <p>La asignatura <b>"${formatCourseName(curso)}"</b> no requiere prerequisitos académicos específicos.</p>`;
+            }
+        });
+    }
+
+    /**
+     * Función auxiliar para formatear nombres de estudiantes
+     * Convierte el identificador interno en el nombre completo del estudiante
+     * @param {string} string - Identificador del estudiante (ej: 'maria')
+     * @returns {string} - Nombre completo formateado (ej: 'María González')
+     */
+    function capitalizeFirstLetter(string) {
+        const names = {
+            'maria': 'María González',
+            'carlos': 'Carlos Rodríguez', 
+            'laura': 'Laura Martínez',
+            'juan': 'Juan Pérez',
+            'ana': 'Ana Sánchez',
+            'david': 'David López'
+        };
+        return names[string] || string.charAt(0).toUpperCase() + string.slice(1);
+    }
+    
+    /**
+     * Función auxiliar para formatear nombres de asignaturas
+     * Convierte identificadores internos en nombres legibles
+     * @param {string} course - Identificador de la asignatura (ej: 'calculo_diferencial')
+     * @returns {string} - Nombre de la asignatura formateado (ej: 'Cálculo Diferencial')
+     */
+    function formatCourseName(course) {
+        return course.split('_').map(word => capitalizeFirstLetter(word)).join(' ');
+    }
+</script>
+</body>
+</html>
